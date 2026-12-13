@@ -1,0 +1,26 @@
+name: Build AuraVisuals (Fabric 1.21.4)
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack mod sources
+        run: |
+          unzip -o AuraVisuals-Fabric-1.21.4.zip
+          cp -rf AuraVisuals/src AuraVisuals/build.gradle AuraVisuals/gradle.properties AuraVisuals/settings.gradle .
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+      - run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AuraVisuals-1.21.4
+          path: build/libs/*.jar
